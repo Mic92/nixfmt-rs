@@ -5,7 +5,7 @@ use crate::doc::{Doc, Elem, Emit, GroupKind, Spacing, line};
 /// Haskell `prettyApp indentFunction pre hasPost`.
 #[derive(Default, Clone, Copy)]
 pub(super) struct AppCtx<'a> {
-    /// Wrap the head expression in `nested { group { linebreak; … } }`.
+    /// Wrap the head expression in `group { linebreak; … }`.
     pub indent_function: bool,
     /// Elements emitted at the very start of the rendered group.
     pub pre: &'a [Elem],
@@ -14,7 +14,7 @@ pub(super) struct AppCtx<'a> {
 }
 
 impl AppCtx<'static> {
-    /// Body of a `( … )`: indented head, trailing break before `)`.
+    /// Body of a `( … )`: soft break before the head, trailing break before `)`.
     pub const PAREN: Self = Self {
         indent_function: true,
         pre: &[],
@@ -94,11 +94,9 @@ fn absorb_head(doc: &mut Doc, expr: &Expression, indent_function: bool, comment:
     if !comment.is_empty() {
         strip_first_comment(expr).emit(doc);
     } else if indent_function {
-        doc.nested(|n| {
-            n.group(|g| {
-                g.linebreak();
-                expr.emit(g);
-            });
+        doc.group(|g| {
+            g.linebreak();
+            expr.emit(g);
         });
     } else {
         expr.emit(doc);

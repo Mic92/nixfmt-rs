@@ -164,6 +164,15 @@ fn format_assignment_rhs_update_concat_plus_case2() {
     test_ir_format!("{ x = a // { y = 1;\n z = 2;\n}; }");
 }
 
+/// Inside parentheses, arguments that move to their own line are indented one
+/// level past a multi-line function head. Haskell: `Nixfmt.Pretty.prettyApp`
+/// (`absorbApp` first-argument clause, NixOS/nixfmt#456).
+#[test]
+fn format_paren_app_args_indented_past_head() {
+    test_format!("(\n  (f {\n    a = 1;\n  }) b c\n)");
+    test_format!("((f {\n  a = 1;\n}).g (x: {\n  b = 2;\n}))");
+}
+
 /// Layout: when the priority-expansion of one argument fails because the
 /// remaining arguments cannot be rendered compactly, the layout state must be
 /// restored before falling through to full expansion. Otherwise the indent

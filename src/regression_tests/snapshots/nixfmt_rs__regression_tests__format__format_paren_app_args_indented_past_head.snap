@@ -1,0 +1,11 @@
+---
+source: src/regression_tests/format.rs
+description: "(\n  (f {\n    a = 1;\n  }) b c\n)"
+---
+(
+  (f {
+    a = 1;
+  })
+    b
+    c
+)
